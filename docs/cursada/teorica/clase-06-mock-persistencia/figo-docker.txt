@@ -1,0 +1,12 @@
+How to Mongo
+Pueden instalar mongo localmente o bien dockerizarlo.
+
+Para tener la imagen de docker, primero tienen que instalar algo como docker desktop:
+https://docs.docker.com/desktop/#next-steps
+Luego pueden bajar la imagen de mongo:
+docker pull mongo
+
+Y luego levantan la imagen así:
+docker run -d --name mi-mongo-db -p 27017:27017 mongo
+
+Esto les permite conectarse en el puesto default de Mongo.
