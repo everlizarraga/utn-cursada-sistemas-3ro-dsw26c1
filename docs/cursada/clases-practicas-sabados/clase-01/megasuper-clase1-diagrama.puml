@@ -1,0 +1,129 @@
+@startuml MegaSuper_Clase1
+left to right direction
+' ===============================================================
+' Diagrama de Clases — MegaSuper (Clase 1 Practica — Sabado 28/03)
+' Desarrollo de Software — UTN FRBA — 1C 2026
+'
+' Refleja el codigo tal cual quedo en el repo del profe:
+'   - domain.js   (Producto + jerarquia de Descuentos)
+'   - funciones.js (funciones sueltas sobre listas de productos)
+'   - index.js    (main con carrito de prueba)
+' ===============================================================
+
+' ---------- Configuracion visual ----------
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #FEFEFE
+skinparam classBorderColor #333333
+skinparam arrowColor #555555
+skinparam noteBackgroundColor #FFF8DC
+skinparam noteBorderColor #AAAAAA
+skinparam defaultFontName "JetBrains Mono, monospace"
+hide empty members
+
+title MegaSuper — Modelo de dominio (Clase 1)
+
+' ==================================================
+' Clase principal del dominio
+' ==================================================
+class Producto {
+  - nombre : string
+  - precio : number
+  - cantidad : number
+  - categoria : string
+  - descuentos : Descuento[]
+  --
+  + <<constructor>> Producto(nombre, precio, cantidad, categoria)
+  + precioFinal() : number
+  + agregarDecuento(nuevoDescuento : Descuento) : void
+}
+
+note right of Producto
+  **precioFinal()**
+    base = precio * cantidad
+    restar `descuento.valorDescontado(this)` por cada descuento (reduce)
+    `Math.max(0, ...)` — nunca devuelve negativo
+
+  **Validacion en el constructor**
+    si `categoria === undefined` → throw Error
+
+  **Nota**: el metodo se llama `agregarDecuento` (sin "s").
+  Es un typo presente en el codigo del profe; se mantiene
+  aqui para que el diagrama coincida con el repo real.
+end note
+
+' ==================================================
+' Jerarquia de descuentos (polimorfismo)
+' ==================================================
+interface Descuento {
+  + valorDescontado(producto : Producto) : number
+}
+
+note left of Descuento
+  En JS **no existe** `abstract class` real.
+  El polimorfismo se logra **por convencion**:
+  cualquier clase con el metodo
+  `valorDescontado(producto)` sirve como descuento.
+
+  El diagrama la modela abstracta para dejar
+  explicita la intencion de diseño (que es lo
+  que piden en teoria y en examen).
+end note
+
+class DescuentoFijo {
+  - valor : number
+  --
+  + <<constructor>> DescuentoFijo(valor)
+  + valorDescontado(_producto) : number
+}
+
+class DescuentoPorcentual {
+  - porcentaje : number
+  --
+  + <<constructor>> DescuentoPorcentual(porcentaje)
+  + valorDescontado(producto) : number
+}
+
+class DescuentoPorCantidad {
+  - cantidadComprada : number
+  - cantidadPagada : number
+  --
+  + <<constructor>> DescuentoPorCantidad(cantidadComprada, cantidadPagada)
+  + valorDescontado(producto) : number
+}
+
+' ==================================================
+' Relaciones
+' ==================================================
+Descuento <|.. DescuentoFijo
+Descuento <|.. DescuentoPorcentual
+Descuento <|.. DescuentoPorCantidad
+
+Producto "1" o-- "0..*" Descuento : descuentos
+
+' ==================================================
+' funciones.js — no son clases, van como nota
+' ==================================================
+note as Funciones
+  **funciones.js** — operan sobre `Producto[]`
+  (carrito = lista plana, todavia sin clase Carrito)
+  ----
+  aumentarPrecioBase(productos, valor)        // forEach — muta
+  precioMasAlto(productos)                    // map + spread + Math.max
+  obtenerProductosMasBaratos(productos, tope) // filter
+  obtenerPrecioTotal(productos)               // reduce
+  ordenarCarrito(productos)                   // sort — **muta** el original
+end note
+
+' ==================================================
+' Leyenda de notacion
+' ==================================================
+legend right
+  |=  Simbolo |=  Significado |
+  |   +       | publico (en JS todo es publico en runtime) |
+  |   -       | "privado" por convencion del diagrama |
+  |   <\|--    | herencia |
+  |   o--     | agregacion (el todo "tiene" partes) |
+endlegend
+
+@enduml
